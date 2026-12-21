@@ -7,6 +7,7 @@ const express = require("express");
 const app = express();
 const port = 5000; 
 
+// parses every incoming request.... 
 app.use(express.json()); 
 
 app.get("/", (req, res) => {
