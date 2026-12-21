@@ -6,6 +6,15 @@ An Express server can define separate routes for different paths (/test, /practi
 Hardcoding a separate route for millions of Instagram or GitHub accounts is impossible. Path parameters use a colon (:) inside the route path (like /ig/:username or /:username/:id) to act as variables, and Express stores the matched values inside the req.params object.
 
 Multiple Path Parameters -> /:username/:id
+
+/:username/:id has two segments, while /search has one segment, so they don't collide. However, if you ever define a single-segment dynamic route like /:username, always place static routes like /search above /:username so /search doesn't get treated as a username.
+
+Query strings pass extra key–value data at the end of a URL starting with ? and separated by & (commonly used for search and filtering), express automatically parses them into the req.query object.
+GET http://localhost:8080/search?q=apple   { q: 'apple' }  
+GET http://localhost:8080/search?q="apple"   { q: '"apple"' } (quotes become part of the string value!)  
+GET http://localhost:8080/search?q=apple&color=green   { q: 'apple', color: 'green' }   
+
+Rather than printing search results for query: undefined when someone visits /search without a ?q=... parameter, destructure { q } from req.query and check if (!q) first to return an early response.
 */
 const express = require("express"); 
 const app = express();
@@ -41,6 +50,25 @@ app.get("/get/:id/:username", (req, res) => {
     console.log(req.params);
     const html_code  = `<h1>The UserName: ${username} with ID: ${id}</h1>`; 
     res.send(html_code);
+});
+
+// query route.... 
+app.get("/search", (req, res) => {
+    console.log(req.query); // Inspect incoming key-value pairs in terminal
+    const {name, id} = req.query; 
+
+    if(!name){
+        res.send("<h1>Nothing Found</h1>");
+    }
+
+    const html_code = `<h1>The user's name: ${name}</h1> `; 
+    if(id){
+        html_code += `<p>with the ID: ${id}</p>`; 
+    }
+
+    res.send(html_code);
+
+    res.send("Search completed");
 });
 
 app.get("*", (req, res) => {
