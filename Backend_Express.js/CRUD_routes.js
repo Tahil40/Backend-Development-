@@ -2,5 +2,36 @@
 GET is used to retrieve a response; any data is sent in query strings, which are limited in length, restricted to string data, and visible in the URL.
 POST is used to submit data (for creating, writing, or updating); data is sent inside the request body, which supports any type of data and keeps sensitive values like passwords out of the URL.
 Express does not parse POST request bodies by default — you must enable express.urlencoded() (for HTML forms) and express.json() (for JSON APIs).
+<<<<<<< HEAD
 */
 
+=======
+
+express.urlencoded({extended : true}) 
+extended: true	-> Supported (qs extended syntax)	{ user: { name: 'Aarav' } }	Forms with grouped fields or arrays.
+extended: false -> Flat key-value pairs only	{ 'user[name]': 'Aarav' }	Simple login or contact forms. 
+*/
+const express = require("express"); 
+const app = express(); 
+const PORT = 5000; 
+
+// Built-in middlewares to parse POST request bodies....
+app.use(express.json()); //parse json payloads
+app.use(express.urlencoded({extended: true})); //parse html forms data
+
+// GET: Data arrives in req.query (visible in URL: /register?user=rahul&password=123)....
+app.get("/register", (req, res) => {
+    const { user } = req.query; 
+    res.send(`Get request response: Welcome ${user}`);
+});
+
+//POST: Data arrives securely inside req.body (not visible in URL).... 
+app.post("/register-user", (req, res) => {
+    const { email, password } = req.body; 
+    res.send(`Post request response: Welcome User ${email} (password length: ${password.length})`);
+});
+
+app.listen(PORT, () => {
+    console.log(`The Server is Running on https://localhost:${PORT}`);
+});
+>>>>>>> origin/Backend-Express.js
