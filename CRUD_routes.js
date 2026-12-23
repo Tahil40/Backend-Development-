@@ -19,6 +19,7 @@ After submitting a form via POST /posts, redirecting back to GET /posts prevents
 res.redirect("/posts"); //default status code is 302 means Found. 
 res.redirect(301, "/posts"); //301 means moved permanently from old url to new url. 
 res.redirect("https://expressjs.com"); //redirect to external url. 
+res.redirect() used in the place of res.send(), we cannot use both in the same api route.
 */
 const express = require("express"); 
 const app = express(); 
