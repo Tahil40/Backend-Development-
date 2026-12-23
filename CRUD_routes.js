@@ -13,6 +13,12 @@ POST — submits new data to the server.
 PUT — updates existing data (replaces the entire resource object).
 PATCH — updates existing data partially (e.g., changing only email inside { id, name, email, phone }).
 DELETE — removes data.
+
+res.redirect([status,] path) instructs the browser to navigate to a different URL by sending a Location header. If status is omitted, Express defaults to HTTP 302 ("Found"); we can also specify a status like 301 (Moved Permanently), a relative path ('/foo/bar', '../login'), or an external URL ('[http://google.com](http://google.com)').
+After submitting a form via POST /posts, redirecting back to GET /posts prevents duplicate submissions if the user refreshes the page.
+res.redirect("/posts"); //default status code is 302 means Found. 
+res.redirect(301, "/posts"); //301 means moved permanently from old url to new url. 
+res.redirect("https://expressjs.com"); //redirect to external url. 
 */
 const express = require("express"); 
 const app = express(); 
