@@ -13,6 +13,10 @@ const app = express();
 const mysql = require("mysql2"); 
 const path = require("path"); 
 const PORT = 5000; 
+const method_override = require("method-override"); 
+
+app.use(method_override("_method"));
+app.use(express.urlencoded({extended: true}));
 
 app.set("view engine", "ejs"); 
 app.set("views", path.join(__dirname, "views"));
@@ -24,7 +28,7 @@ const connection = mysql.createConnection({
     password: ""
 });
 
-app.get("/get-users", (req, res) => {
+app.get("/get-users-count", (req, res) => {
     const query = "SELECT count(*) FROM user";
 
     connection.query(query, (error, result) => {
@@ -38,12 +42,56 @@ app.get("/get-users", (req, res) => {
     });
 });
 
-app.get("/user/:id/edit", (req, res) => {
+app.get("/get-users", (req, res) => {
+    const query = "SELECT * FROM user"; 
 
+    connection.query(query, (error, result) => {
+        if(error){
+            res.status(500).send("Internal server error"); 
+        }; 
+        const users = result;
+        console.log("Users: ", users);
+        res.render("home.ejs", {users});
+    });
+});
+
+app.get("/user/:id/edit", (req, res) => {
+    const {id} = req.params; 
+    const query = "SELECT * FROM user WHERE id = ?";
+
+    connection.query(query, [id], (error, result) => {
+        if(error){
+            console.log("Edit Error: ", error);
+            res.status(500).send("Internal Server Error"); 
+        }; 
+        const user = result[0];
+        res.render("edit.ejs", {user});
+    });
 });
 
 app.patch("/user/:id", (req, res) => {
+    const {id} = req.params; 
+    const {username: NewUserName, password: UserPassword} = req.body;
+    const search_query = "SELECT * FROM user WHERE id = ?";
 
+    connection.query(search_query, [id], (error, result) => {
+        if(error){
+            console.log("Search Error: ", error);
+            res.status(500).send("Internal Server Error");
+        }; 
+        const user = result[0]; 
+
+        if(UserPassword == user.password){
+            const update_query = "UPDATE user SET username = ? WHERE id = ?";
+            connection.query(update_query, [NewUserName, id], (error, result) => {
+                if(error){
+                    console.log("Update Error: ", error); 
+                    res.status(500).send("Internal Server Error"); 
+                }; 
+                res.redirect("/user");
+            });
+        }
+    });
 });
 
 app.listen(PORT, () => {

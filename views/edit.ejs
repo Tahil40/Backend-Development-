@@ -6,6 +6,11 @@
     <title>User Edit Page</title>
 </head>
 <body>
-    
+    <h2>You are about to edit <%= user.email %></h2>
+    <form action="/user/<%= user.id %>?_method=PATCH" method="POST">
+        <textarea name="username" ><%= user.username %></textarea>
+        <input type="password" name="password" placeholder="Enter Password"/><br/>
+        <button>Submit</button>
+    </form>
 </body>
 </html>
