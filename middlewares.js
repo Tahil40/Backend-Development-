@@ -14,6 +14,8 @@ One of the most common uses of middleware (just like the popular morgan library)
 Express executes middlewares and routes strictly from top to bottom. the logger is placed below app.get("/test") so when a user visits /test, res.send() ends the request immediately and the logger never runs. When a user visits /test/something or /abcd, it misses /test and falls through into the logger.
 
 Middleware can act as a security gatekeeper before sensitive routes. Mounting a middleware on "/api" checks req.query.token before allowing the request to reach app.get("/api") only requests with ?token=giveaccess call next() and receive "data", while all other requests get "ACCESS DENIED!".
+
+Instead of mounting authentication globally with app.use("/api", ...), we can store the middleware in a variable (const checkToken = (req, res, next) => { ... }) and pass it directly as an argument into specific routes: app.get("/api", checkToken, (req, res) => { ... }). Public routes like app.get("/") remain completely unaffected.
 */ 
 const express = require("express"); 
 const app = express();
@@ -40,6 +42,15 @@ app.use("/api", (req, res, next) => {
     res.status(401).send("Access Denied!");
 });
 
+//reusable middleware route
+const checkAccess = (req, res, next) => {
+    const {token} = req.query; 
+    if(token==="give acess"){
+        return next(); 
+    }; 
+    res.status(401).send("Unauthorized"); 
+};
+
 // Path pattern: matches /abcd and /abd....
 app.use("/abc?d", (req, res, next) => {
     console.log(`Route /abc?d Path: ${req.path}`);
@@ -47,12 +58,14 @@ app.use("/abc?d", (req, res, next) => {
     next(); //Hands control to the next matching middleware or route....
 });
 
-app.use("/ab+cd", (req, res, next) => {
+// Protected route: checkAccess runs first, then the final handler
+app.use("/ab+cd", checkAccess, (req, res, next) => {
     console.log(`Route /ab+cd Path: ${req.path}`);
     next(); 
 });
 
-app.use("/ab*cd", (req, res, next) => {
+// Protected route: checkAccess runs first, then the final handler
+app.use("/ab*cd", checkAccess,(req, res, next) => {
     console.log(`Route /ab*cd Path: ${req.path}`); 
     next();
 });
