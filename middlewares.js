@@ -42,7 +42,7 @@ app.use("/api", (req, res, next) => {
     res.status(401).send("Access Denied!");
 });
 
-//reusable middleware route
+// reusable middleware route....
 const checkAccess = (req, res, next) => {
     const {token} = req.query; 
     if(token==="give acess"){
