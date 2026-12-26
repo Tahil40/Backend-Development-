@@ -2,6 +2,17 @@
 Express ships with a built-in Default Error Handler at the very end of the middleware stack that catches synchronous errors thrown in routes or middlewares—showing full stack traces in dev mode and hiding internal details in production mode. Instead of manually sending "ACCESS DENIED!" with res.send(), throwing new Error("ACCESS DENIED!") (or hitting a runtime Reference error like abcd = abcd) immediately triggers Express's error-handling flow.
 
 Custom error-handling middleware is defined just like regular middleware, except it takes 4 parameters instead of 3: (err, req, res, next). Calling next() inside an error handler forwards control to the next non-error-handling middleware. Calling next(err) passes the error to the next error-handling middleware (and if no more custom error handlers exist, hands it to Express's default error handler).   
+
+Custom error-handling middleware is defined just like regular middleware, except it takes 4 parameters instead of 3: (err, req, res, next).
+Calling next() inside an error handler forwards control to the next non-error-handling middleware. 
+Calling next(err) passes the error to the next error-handling middleware (and if no more custom error handlers exist, hands it to Express's default error handler).
+
+Range	    Class	                    Common Express Examples
+100 – 199   Informational responses	    100 Continue
+200 – 299   Successful responses	    200 OK, 201 Created
+300 – 399   Redirection messages	    301 Moved Permanently, 302 Found
+400 – 499   Client error responses	    400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found
+500 – 599   Server error responses	    500 Internal Server Error
 */
 const express = require("express"); 
 const app = express();
@@ -26,6 +37,18 @@ app.get("/wrong", (req, res) => {
   abcd = abcd;
 });
 
+// Error Handling Middleware 1.... 
+app.use((err, req, res, next) => {
+    console.log("Error Middleware 1");
+    next(err);//passing error to the next error hanlding middleware not to the route.... 
+});
+
+// Error Handling Middleware 2.... 
+app.use((err, req, res, next) => {
+    console.log("Error Middleware 2");
+    next(err);//if no error handling middleware exist goes to express default error handler.... 
+});
+
 app.listen(PORT, () => {
     console.log(`The Server is Running on: https://localhost:${PORT}`);
-})
+});
