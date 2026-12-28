@@ -1,0 +1,25 @@
+/*
+synchronous throw new ExpressError(...) is automatically caught by your error-handling middleware—but inside an async route handler, an uncaught throw causes an unhandled promise rejection and crashes the server. To pass an error from an async route to your error-handling middleware safely, you must explicitly call return next(new ExpressError(...)).
+While Express 5 automatically catches rejected promises from async route handlers, calling next(err) or wrapping async routes remains essential for Express 4 apps and gives full control over custom errors.
+*/
+const express = require("express"); 
+const app = express(); 
+const userSchema = require("./models/UserSchema"); 
+const ExpressError = require("./ExpressError"); 
+const PORT = 8080; 
+
+app.get("/user/:id", async (req, res, next) => {
+    const {id} = req.params; 
+    const search_users = await userSchema.findById(id);
+
+    if(!search_users){
+        // Always use `return next(...)` so res.render() does NOT run afterward....
+        return next(new ExpressError(404, "User Not Found"));
+    };
+
+    res.render("edit.js", {search_users});
+});
+
+app.listen(PORT, () => {
+    console.log(`The Server is Running on: http://localhost:${PORT}`);
+});
