@@ -15,6 +15,8 @@ Range	    Class	                    Common Express Examples
 500 – 599   Server error responses	    500 Internal Server Error
 
 JavaScript's built-in Error class only stores a message, not an HTTP status code. Extending Error with a custom ExpressError class lets you attach both status and message whenever you throw an error, then reuse it across middlewares like checkToken.
+
+Destructuring let { status, message } = err and running res.status(status).send(message) works cleanly for ExpressError instances. The Trap: If a built-in JavaScript error happens (like abcd = abcd on /err), err.status is undefined, which crashes res.status(undefined) Setting default values (status = 500, message = "Some Error Occurred") prevents that crash. Activity (/admin): Throwing new ExpressError(403, "Access to admin is Forbidden") demonstrates sending a 403 Forbidden response through the same centralized error handler.
 */
 const express = require("express"); 
 const app = express();
@@ -54,6 +56,29 @@ app.use((err, req, res, next) => {
     console.log("Error Middleware 2");
     next(err);//if no error handling middleware exist goes to express default error handler.... 
 });
+
+// Activity Route.... 
+app.get("/admin", (req, res) => {
+    const {token} = req.query; 
+    if(token==="admin access"){
+        res.send("Admin Dashboard");
+    }; 
+    throw new ExpressError(403, "Forbidden"); 
+});
+
+// centralized error handling middleware with safe defaults....
+app.use((err, req, res, next) => {
+    const {status = 500, message = "Internal Server Error"} = err;
+    res.status(status).send(message);
+});
+
+/*
+GET http://localhost:8080/test → Status 401, body: ACCESS DENIED!
+
+GET http://localhost:8080/admin → Status 403, body: Access to admin is Forbidden
+
+GET http://localhost:8080/err → Status 500, body: abcd is not defined (uses default status = 500 while keeping the ReferenceError's own message)
+*/
 
 app.listen(PORT, () => {
     console.log(`The Server is Running on: https://localhost:${PORT}`);
